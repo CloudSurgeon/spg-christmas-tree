@@ -147,7 +147,10 @@ export async function renderScoreCard(canvas, stats) {
   // Caught room + New Best line
   ctx.fillStyle = '#8e1420';
   ctx.font = '800 21px Nunito, system-ui, sans-serif';
-  ctx.fillText(`Caught in: ${stats.caughtRoomName}`, W / 2, 706);
+  const endReason = stats.timedOut
+    ? `Out of time in: ${stats.caughtRoomName}`
+    : `Caught by Adam in: ${stats.caughtRoomName}`;
+  ctx.fillText(endReason, W / 2, 706);
 
   if (stats.isNewBest) {
     ctx.fillStyle = '#f2b830';
@@ -172,11 +175,14 @@ export function buildShareText(stats) {
   const rank = getHolidayRank(stats.roomsCleared);
   const trees = '🎄'.repeat(Math.min(stats.roomsCleared, 12));
   const extra = stats.roomsCleared > 12 ? `+${stats.roomsCleared - 12}` : '';
+  const endLine = stats.timedOut
+    ? `${trees}${extra}⏱️ Ran out of time in ${stats.caughtRoomName}!`
+    : `${trees}${extra}🚨 Caught by Adam in ${stats.caughtRoomName}!`;
   return [
     `🎄 SPG’s Secret Christmas`,
     `${rank.emoji} Rank: ${rank.title}`,
     `🏠 Rooms Decorated: ${stats.roomsCleared} (${stats.score.toLocaleString()} pts)`,
-    `${trees}${extra}🚨 Caught in ${stats.caughtRoomName}!`,
+    endLine,
     `Can you beat my sneaky streak? 👉 https://cloudsurgeon.github.io/spg-christmas-tree/`,
   ].join('\n');
 }

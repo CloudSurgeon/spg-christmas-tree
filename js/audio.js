@@ -248,6 +248,13 @@ class FestiveAudio {
     });
   }
 
+  playTimerTick(urgent = false) {
+    this.playTone(urgent ? 980 : 740, 0.055, {
+      type: 'triangle',
+      gain: urgent ? 0.095 : 0.06,
+    });
+  }
+
   playDistraction(type) {
     if (type === 'tv') {
       // Referee whistle trill

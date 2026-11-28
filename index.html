@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SPG's Secret Christmas — Stealth Holiday Decorating Game</title>
-  <meta name="description" content="Help Sweetypie Gorgeous secretly decorate as many rooms for Christmas as possible before Hubby catches her!" />
+  <meta name="description" content="Help Sweetypie Gorgeous secretly decorate as many rooms for Christmas as possible in 30 seconds before Adam catches her!" />
 
   <!-- Open Graph / Social Share -->
   <meta property="og:title" content="SPG's Secret Christmas 🎄" />
-  <meta property="og:description" content="Can Sweetypie Gorgeous Christmas-ify the whole house without Hubby catching her? Play on mobile!" />
+  <meta property="og:description" content="Can Sweetypie Gorgeous Christmas-ify each room in 30 seconds without Adam catching her? Play on mobile!" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://cloudsurgeon.github.io/spg-christmas-tree/assets/og-preview.png" />
 
@@ -43,7 +43,7 @@
         <div class="title-crest">
           <span class="crest-eyebrow">Operation: Stealth Tinsel</span>
           <h1 class="game-title">SPG’s Secret<br/>Christmas</h1>
-          <p class="game-subtitle">Decorate every room before Hubby catches you!</p>
+          <p class="game-subtitle">Deck each room in 30s before Adam catches you!</p>
         </div>
 
         <div class="title-hero-stage" aria-hidden="true">
@@ -59,9 +59,9 @@
 
           <div class="hero-card hero-hubby">
             <div class="hero-bobble hubby-bobble">
-              <img src="assets/hubby-head.png" alt="Hubby" class="hero-head" draggable="false" />
+              <img src="assets/hubby-head.png" alt="Adam" class="hero-head" draggable="false" />
             </div>
-            <div class="hero-tag tag-hubby">Hubby</div>
+            <div class="hero-tag tag-hubby">Adam</div>
             <div class="hero-speech speech-right">“Did I hear jingle bells?!”</div>
           </div>
         </div>
@@ -69,15 +69,15 @@
         <div class="how-to-strip">
           <div class="how-step">
             <span class="how-icon">👇</span>
-            <span><strong>Hold</strong> glowing spots to decorate</span>
+            <span><strong>Hold</strong> spots to decorate before the <strong>30s timer</strong> runs out</span>
           </div>
           <div class="how-step">
             <span class="how-icon">😇</span>
-            <span><strong>Lift finger</strong> to Act Casual when Hubby peeks</span>
+            <span><strong>Lift finger</strong> fast when Adam peeks — warnings get shorter!</span>
           </div>
           <div class="how-step">
             <span class="how-icon">🏈</span>
-            <span>Use <strong>Distractions</strong> when things get close!</span>
+            <span>Use <strong>Distractions</strong> when things get intense!</span>
           </div>
         </div>
 
@@ -125,13 +125,18 @@
         </div>
       </header>
 
-      <!-- Room Progress + Hubby Radar Bar -->
+      <!-- Room Progress + 30s Timer + Adam Radar Bar -->
       <div class="status-ribbon">
         <div class="progress-wrap">
           <span class="progress-label" id="hud-spots-left">0 / 4 Decorated</span>
           <div class="progress-track">
             <div class="progress-fill" id="hud-room-progress"></div>
           </div>
+        </div>
+
+        <div id="room-timer" class="room-timer" aria-label="Time remaining">
+          <span>⏱️</span>
+          <span id="timer-val">30s</span>
         </div>
 
         <div id="hubby-radar" class="hubby-radar radar-safe" role="status" aria-live="polite">
@@ -148,7 +153,7 @@
         <!-- Completed Christmas Decorations Layer -->
         <div id="decor-layer" class="stage-layer decor-layer"></div>
 
-        <!-- Hubby Hallway Doorway Layer -->
+        <!-- Adam Hallway Doorway Layer -->
         <div id="doorway-layer" class="doorway-layer">
           <div id="hallway-warning-glow" class="hallway-warning-glow"></div>
           <div id="hallway-footsteps" class="hallway-footsteps" aria-hidden="true">
@@ -175,7 +180,7 @@
 
         <!-- First-room subtle finger hint -->
         <div id="tutorial-hint" class="tutorial-hint hidden">
-          👇 Press &amp; hold any glowing spot — lift finger when Hubby comes!
+          👇 Hold glowing spots to beat the 30s clock — lift finger before Adam peeks!
         </div>
 
         <!-- Room Clear Celebration Overlay -->
@@ -183,7 +188,7 @@
           <div class="clear-card">
             <div class="clear-stars">✨🎄✨</div>
             <h2 id="clear-title">Room Decked!</h2>
-            <p id="clear-subtitle">Hubby suspects nothing...</p>
+            <p id="clear-subtitle">Adam suspects nothing...</p>
             <div class="clear-bonus" id="clear-bonus">+250 Room Bonus</div>
             <div class="clear-refill hidden" id="clear-refill">+1 Distraction Restocked!</div>
           </div>
@@ -197,7 +202,7 @@
           <span class="pose-text" id="pose-text">Acting Casual</span>
         </div>
 
-        <div class="distraction-tray" aria-label="Hubby Distractions">
+        <div class="distraction-tray" aria-label="Adam Distractions">
           <button id="dist-tv" class="btn-distract" data-type="tv" type="button">
             <span class="dist-emoji">🏈</span>
             <span class="dist-label">Game On!</span>
@@ -223,8 +228,8 @@
     <section id="gameover-screen" class="screen" aria-label="Game Over Screen">
       <div class="gameover-scroll">
         <div class="busted-header">
-          <span class="busted-stamp">🚨 BUSTED! 🚨</span>
-          <h2 id="go-headline">Hubby Caught You!</h2>
+          <span class="busted-stamp" id="go-stamp">🚨 BUSTED! 🚨</span>
+          <h2 id="go-headline">Adam Caught You!</h2>
           <p id="go-hubby-quote" class="go-quote">“IS THAT A 7-FOOT TREE IN THE BATHROOM?!”</p>
         </div>
 

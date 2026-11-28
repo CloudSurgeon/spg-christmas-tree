@@ -537,10 +537,10 @@ export const ROOM_TEMPLATES = [
     ],
   },
 
-  // 7. HUBBY'S CLOSET (Featuring spare pink paisley shirts!)
+  // 7. ADAM'S CLOSET (Featuring spare pink paisley shirts!)
   {
     id: 'closet',
-    name: 'Hubby’s Closet',
+    name: 'Adam’s Closet',
     emoji: '👔',
     renderBaseSVG: () => `
       <svg viewBox="0 0 400 540" preserveAspectRatio="none">
@@ -690,13 +690,17 @@ export function getRoomConfig(roomNumber) {
   const cycleSuffixes = ['', ' (Encore!)', ' (Max Tinsel!)', ' (North Pole Mode!)'];
   const suffix = cycle < cycleSuffixes.length ? cycleSuffixes[cycle] : ` (Lv.${cycle + 1})`;
 
-  // Slight duration tightening on higher cycles so spots feel snappy & exciting
-  const durationScale = Math.max(0.85, 1 - cycle * 0.05);
+  // 30 seconds max on Room 1, getting progressively tighter every room (down to 18s)
+  const timeLimit = Math.max(18, Math.floor(30 - (roomNumber - 1) * 1.5));
+
+  // Slightly punchier spot durations on higher rooms so tight timers remain skill-beatable
+  const durationScale = Math.max(0.76, 1 - (roomNumber - 1) * 0.025);
 
   return {
     ...base,
     roomNumber,
     cycle,
+    timeLimit,
     displayName: `${base.name}${suffix}`,
     spots: base.spots.map(s => ({
       ...s,

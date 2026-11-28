@@ -13,6 +13,7 @@ import {
   HUBBY_STRIKE_2,
   HUBBY_BUSTED_GENERIC,
   HUBBY_BUSTED_BY_ROOM,
+  ADAM_TIMES_UP,
   DISTRACTION_LINES,
   SPG_CASUAL_LINES,
   ROOM_CLEAR_SUBTITLES,
@@ -45,6 +46,8 @@ const els = {
   hudStrikes: document.getElementById('hud-strikes'),
   hudSpotsLeft: document.getElementById('hud-spots-left'),
   hudRoomProgress: document.getElementById('hud-room-progress'),
+  roomTimer: document.getElementById('room-timer'),
+  timerVal: document.getElementById('timer-val'),
   hubbyRadar: document.getElementById('hubby-radar'),
   radarText: document.getElementById('radar-text'),
 
@@ -81,6 +84,7 @@ const els = {
   countSnacks: document.getElementById('count-snacks'),
   countThermo: document.getElementById('count-thermo'),
 
+  goStamp: document.getElementById('go-stamp'),
   goHeadline: document.getElementById('go-headline'),
   goHubbyQuote: document.getElementById('go-hubby-quote'),
   scorecardCanvas: document.getElementById('scorecard-canvas'),
@@ -103,15 +107,17 @@ const state = {
   maxStrikes: 3,
 
   currentRoom: null,
+  roomTimeLeft: 30,
+  lastTimerSec: 30,
   spots: [],
   activeSpotId: null,
   activePointerId: null,
   lastReleaseTime: 0,
 
-  // Hubby Stealth AI Director
+  // Adam Stealth AI Director
   // phase: 'away' | 'approaching' | 'imminent' | 'peeking' | 'distracted' | 'caught'
   hubbyPhase: 'away',
-  hubbyTimer: 3.5,
+  hubbyTimer: 2.6,
   hubbyFootstepTick: 0,
   hubbyWillFakeout: false,
   hubbyDoublePeekLeft: 0,
@@ -370,7 +376,7 @@ function setHubbyVisuals() {
     els.radarText.textContent = 'ABOUT TO PEEK!';
   } else if (p === 'peeking') {
     els.hubbyRadar.classList.add('radar-peeking');
-    els.radarText.textContent = 'HUBBY LOOKING! 👀';
+    els.radarText.textContent = 'ADAM LOOKING! 👀';
   } else if (p === 'caught') {
     els.hubbyRadar.classList.add('radar-peeking');
     els.radarText.textContent = 'CAUGHT!! 🚨';
@@ -387,7 +393,7 @@ function setHubbyVisuals() {
   els.hallwayFootsteps.classList.toggle('active', p === 'approaching' || p === 'imminent');
   els.dangerVignette.classList.toggle('active', p === 'imminent' || p === 'peeking');
 
-  // Hubby bobblehead doorway slide
+  // Adam bobblehead doorway slide
   els.hubbyActor.className = 'hubby-actor';
   if (p === 'away' || p === 'distracted') {
     els.hubbyActor.classList.add('hubby-hidden');
@@ -401,8 +407,15 @@ function setHubbyVisuals() {
     els.hubbyActor.classList.add('hubby-busted');
   }
 
-  audio.setMusicTense(p === 'approaching' || p === 'imminent' || p === 'peeking');
+  audio.setMusicTense(p === 'approaching' || p === 'imminent' || p === 'peeking' || state.roomTimeLeft <= 8);
   updateDistractionUI();
+}
+
+function updateRoomTimerUI() {
+  const secs = Math.max(0, Math.ceil(state.roomTimeLeft));
+  els.timerVal.textContent = `${secs}s`;
+  els.roomTimer.classList.toggle('timer-warn', secs <= 10 && secs > 5);
+  els.roomTimer.classList.toggle('timer-urgent', secs <= 5);
 }
 
 // ==================== ROOM LOADING & SPOTS ====================
@@ -410,6 +423,8 @@ function setHubbyVisuals() {
 function loadRoom(roomNumber) {
   state.roomNumber = roomNumber;
   state.currentRoom = getRoomConfig(roomNumber);
+  state.roomTimeLeft = state.currentRoom.timeLimit; // 30s max, progressively tighter!
+  state.lastTimerSec = state.currentRoom.timeLimit;
   state.activeSpotId = null;
   state.activePointerId = null;
 
@@ -467,14 +482,15 @@ function loadRoom(roomNumber) {
   // Show gentle tutorial tip on Room 1 until player finishes first spot
   els.tutorialHint.classList.toggle('hidden', roomNumber !== 1);
 
-  // Give player a fair initial breather before Hubby's first check
+  // Shorter initial breather as rooms escalate!
   state.hubbyPhase = 'away';
-  state.hubbyTimer = roomNumber === 1 ? 3.2 : Math.max(1.8, 3.0 - roomNumber * 0.14);
+  state.hubbyTimer = roomNumber === 1 ? 2.4 : Math.max(1.0, 2.2 - (roomNumber - 1) * 0.16);
   state.hubbyWillFakeout = false;
   state.hubbyDoublePeekLeft = 0;
   state.hubbyCaughtThisPeek = false;
   hideHubbySpeech();
 
+  updateRoomTimerUI();
   setHubbyVisuals();
   setPoseUI();
   updateHUD();
@@ -531,13 +547,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) releaseDecorating();
 });
 
-// ==================== HUBBY STEALTH AI DIRECTOR ====================
+// ==================== ADAM STEALTH AI DIRECTOR ====================
 
 function scheduleNextAwayDuration() {
-  // Escalates smoothly with room number, always keeping fun rhythm
-  const difficulty = Math.min(state.roomNumber - 1, 12);
-  const minT = Math.max(1.45, 3.1 - difficulty * 0.14);
-  const maxT = Math.max(2.6, 5.2 - difficulty * 0.22);
+  // Gets progressively faster every room — less breathing room as streak grows!
+  const difficulty = Math.min(state.roomNumber - 1, 10);
+  const minT = Math.max(0.85, 2.05 - difficulty * 0.14);
+  const maxT = Math.max(1.65, 3.35 - difficulty * 0.19);
   return minT + Math.random() * (maxT - minT);
 }
 
@@ -548,7 +564,7 @@ function updateHubbyAI(dt) {
     els.radarText.textContent = `Distracted ${Math.max(1, Math.ceil(state.hubbyTimer))}s`;
     if (state.hubbyTimer <= 0) {
       state.hubbyPhase = 'away';
-      state.hubbyTimer = scheduleNextAwayDuration() * 0.7;
+      state.hubbyTimer = scheduleNextAwayDuration() * 0.65;
       setHubbyVisuals();
     }
     return;
@@ -556,16 +572,29 @@ function updateHubbyAI(dt) {
 
   if (state.hubbyPhase === 'away') {
     if (state.hubbyTimer <= 0) {
-      // Hubby begins approaching down the hallway!
-      const difficulty = Math.min(state.roomNumber - 1, 12);
+      const difficulty = Math.min(state.roomNumber - 1, 10);
+
+      // Room 3+: Adam has an escalating chance of a "Silent Sneak" — skipping footsteps
+      // and jumping straight to a brief imminent door-rattle warning!
+      const sneakChance = state.roomNumber >= 3 ? Math.min(0.45, 0.14 + (state.roomNumber - 3) * 0.065) : 0;
+      if (Math.random() < sneakChance) {
+        state.hubbyPhase = 'imminent';
+        state.hubbyTimer = Math.max(0.32, 0.54 - difficulty * 0.026);
+        state.hubbyDoublePeekLeft = state.roomNumber >= 3 && Math.random() < 0.25 ? 1 : 0;
+        audio.playDoorCreak();
+        setHubbyVisuals();
+        return;
+      }
+
+      // Adam begins approaching down the hallway — shorter warning each room!
       state.hubbyPhase = 'approaching';
-      state.hubbyTimer = Math.max(0.85, 1.38 - difficulty * 0.042);
+      state.hubbyTimer = Math.max(0.35, 0.96 - difficulty * 0.075);
       state.hubbyFootstepTick = 0;
-      state.hubbyWillFakeout = state.roomNumber >= 3 && Math.random() < 0.2;
-      state.hubbyDoublePeekLeft = state.roomNumber >= 4 && Math.random() < 0.22 ? 1 : 0;
+      state.hubbyWillFakeout = state.roomNumber >= 2 && Math.random() < 0.18;
+      state.hubbyDoublePeekLeft = state.roomNumber >= 2 && Math.random() < Math.min(0.4, 0.16 + difficulty * 0.03) ? 1 : 0;
       audio.playFootstep();
-      if (Math.random() < 0.75) {
-        showHubbySpeech(pickRandom(HUBBY_APPROACHING), { duration: 1500 });
+      if (Math.random() < 0.68) {
+        showHubbySpeech(pickRandom(HUBBY_APPROACHING), { duration: 1200 });
       }
       setHubbyVisuals();
     }
@@ -574,7 +603,7 @@ function updateHubbyAI(dt) {
 
   if (state.hubbyPhase === 'approaching') {
     state.hubbyFootstepTick += dt;
-    if (state.hubbyFootstepTick >= 0.42) {
+    if (state.hubbyFootstepTick >= 0.34) {
       state.hubbyFootstepTick = 0;
       audio.playFootstep();
     }
@@ -583,18 +612,17 @@ function updateHubbyAI(dt) {
       // Mischievous fakeout! Turns back before peeking
       if (state.hubbyWillFakeout) {
         state.hubbyWillFakeout = false;
-        showHubbySpeech(pickRandom(HUBBY_FAKEOUT), { duration: 1600 });
+        showHubbySpeech(pickRandom(HUBBY_FAKEOUT), { duration: 1300 });
         state.hubbyPhase = 'away';
-        state.hubbyTimer = scheduleNextAwayDuration() * 0.65;
+        state.hubbyTimer = scheduleNextAwayDuration() * 0.55;
         setHubbyVisuals();
         return;
       }
 
-      // Imminent! Door rattles & Hubby lurks at threshold — clear reaction window!
-      const difficulty = Math.min(state.roomNumber - 1, 12);
+      // Imminent! Door rattles & Adam lurks at threshold — tightens each room!
+      const difficulty = Math.min(state.roomNumber - 1, 10);
       state.hubbyPhase = 'imminent';
-      // Floor at 0.62s so mobile thumb release is ALWAYS 100% fair!
-      state.hubbyTimer = Math.max(0.62, 0.92 - difficulty * 0.024);
+      state.hubbyTimer = Math.max(0.26, 0.62 - difficulty * 0.04);
       audio.playDoorCreak();
       setHubbyVisuals();
     }
@@ -603,10 +631,11 @@ function updateHubbyAI(dt) {
 
   if (state.hubbyPhase === 'imminent') {
     if (state.hubbyTimer <= 0) {
-      // DOOR OPENS — HUBBY PEEKS IN!
+      // DOOR OPENS — ADAM PEEKS IN!
+      const difficulty = Math.min(state.roomNumber - 1, 10);
       state.hubbyPhase = 'peeking';
       state.hubbyCaughtThisPeek = false;
-      state.hubbyTimer = 1.45 + Math.random() * 0.7;
+      state.hubbyTimer = Math.max(1.05, 1.35 - difficulty * 0.025) + Math.random() * 0.55;
       audio.playDoorOpen();
       setHubbyVisuals();
       setPoseUI();
@@ -617,7 +646,7 @@ function updateHubbyAI(dt) {
       } else {
         // Survived! Check for clutch last-second release bonus!
         const msSinceRelease = performance.now() - state.lastReleaseTime;
-        if (msSinceRelease > 0 && msSinceRelease <= 460) {
+        if (msSinceRelease > 0 && msSinceRelease <= 440) {
           state.score += 50;
           audio.playClutchBonus();
           spawnFloatText(50, 42, '+50 SMOOTH! 😎', 'fx-gold');
@@ -625,8 +654,8 @@ function updateHubbyAI(dt) {
         } else {
           audio.playSafeWhistle();
         }
-        if (Math.random() < 0.65) {
-          showSpgSpeech(pickRandom(SPG_CASUAL_LINES), 1400);
+        if (Math.random() < 0.6) {
+          showSpgSpeech(pickRandom(SPG_CASUAL_LINES), 1250);
         }
       }
     }
@@ -644,15 +673,16 @@ function updateHubbyAI(dt) {
       // Fooled him!
       if (state.hubbyDoublePeekLeft > 0) {
         // Quick sneaky double-peek telegraph!
+        const difficulty = Math.min(state.roomNumber - 1, 10);
         state.hubbyDoublePeekLeft--;
-        showHubbySpeech('“Wait a minute…”', { duration: 900 });
+        showHubbySpeech('“Wait a second…”', { duration: 750 });
         state.hubbyPhase = 'imminent';
-        state.hubbyTimer = 0.78;
+        state.hubbyTimer = Math.max(0.32, 0.52 - difficulty * 0.02);
         audio.playDoorCreak();
         setHubbyVisuals();
         setPoseUI();
       } else {
-        showHubbySpeech(pickRandom(HUBBY_FOOLED), { duration: 1700 });
+        showHubbySpeech(pickRandom(HUBBY_FOOLED), { duration: 1500 });
         state.hubbyPhase = 'away';
         state.hubbyTimer = scheduleNextAwayDuration();
         setHubbyVisuals();
@@ -662,7 +692,7 @@ function updateHubbyAI(dt) {
   }
 }
 
-// ==================== CAUGHT / STRIKES / GAME OVER ====================
+// ==================== CAUGHT / TIME UP / GAME OVER ====================
 
 function triggerCaught() {
   state.hubbyCaughtThisPeek = true;
@@ -696,7 +726,7 @@ function triggerCaught() {
 
   spawnFloatText(50, 36, `STRIKE ${state.strikes} / ${state.maxStrikes}! 🚨`, 'fx-danger');
 
-  // Escalating Hubby reaction line
+  // Escalating Adam reaction line
   let quote = '';
   if (state.strikes === 1) {
     quote = pickRandom(HUBBY_STRIKE_1);
@@ -712,22 +742,52 @@ function triggerCaught() {
     audio.stopMusic();
     setTimeout(() => {
       audio.playGameOver();
-      enterGameOver(quote);
+      enterGameOver(quote, { timedOut: false });
     }, 1450);
   } else {
-    // Forgiving recovery pause, then Hubby walks off grumbling!
+    // Brief recovery pause, then Adam walks off grumbling!
     setTimeout(() => {
       if (state.screen !== 'strike_pause') return;
       state.screen = 'playing';
       state.hubbyPhase = 'away';
-      state.hubbyTimer = scheduleNextAwayDuration() + 0.9;
+      state.hubbyTimer = scheduleNextAwayDuration() + 0.45;
       setHubbyVisuals();
       setPoseUI();
-    }, 1550);
+    }, 1450);
   }
 }
 
-async function enterGameOver(finalQuote) {
+function triggerTimeUp() {
+  releaseDecorating();
+  state.roomTimeLeft = 0;
+  updateRoomTimerUI();
+
+  state.hubbyPhase = 'caught';
+  state.screen = 'strike_pause';
+  audio.stopMusic();
+  audio.playCaughtStrike();
+  setHubbyVisuals();
+  setPoseUI();
+
+  els.bustFlash.classList.remove('flash-go');
+  void els.bustFlash.offsetWidth;
+  els.bustFlash.classList.add('flash-go');
+
+  els.roomStage.classList.remove('shake');
+  void els.roomStage.offsetWidth;
+  els.roomStage.classList.add('shake');
+
+  spawnFloatText(50, 36, '⏱️ TIME’S UP!!', 'fx-danger');
+  const quote = pickRandom(ADAM_TIMES_UP);
+  showHubbySpeech(quote, { angry: true, duration: 2400 });
+
+  setTimeout(() => {
+    audio.playGameOver();
+    enterGameOver(quote, { timedOut: true });
+  }, 1450);
+}
+
+async function enterGameOver(finalQuote, { timedOut = false } = {}) {
   state.screen = 'gameover';
   const isNewBest = saveBest(state.roomsCleared, state.score);
 
@@ -735,15 +795,17 @@ async function enterGameOver(finalQuote) {
     roomsCleared: state.roomsCleared,
     score: state.score,
     caughtRoomName: state.currentRoom ? state.currentRoom.displayName : 'Living Room',
+    timedOut,
     isNewBest,
     bestRooms: state.best.rooms,
     bestScore: state.best.score,
   };
   state.lastRunStats = stats;
 
-  els.goHeadline.textContent = state.roomsCleared >= 5
-    ? 'What a Sneaky Holiday Run!'
-    : 'Hubby Caught You!';
+  els.goStamp.textContent = timedOut ? '⏱️ TIME’S UP! ⏱️' : '🚨 BUSTED! 🚨';
+  els.goHeadline.textContent = timedOut
+    ? 'Adam Walked Right In!'
+    : (state.roomsCleared >= 5 ? 'What a Sneaky Holiday Run!' : 'Adam Caught You!');
   els.goHubbyQuote.textContent = finalQuote;
 
   showScreen('gameover');
@@ -795,14 +857,16 @@ function triggerRoomClear() {
   releaseDecorating();
   state.roomsCleared += 1;
 
-  const bonus = 250 + state.roomsCleared * 50;
-  state.score += bonus;
+  const timeLeftSec = Math.max(0, Math.ceil(state.roomTimeLeft));
+  const timeBonus = timeLeftSec * 10;
+  const roomBonus = 250 + state.roomsCleared * 50;
+  const totalBonus = roomBonus + timeBonus;
+  state.score += totalBonus;
 
   // Restock +1 distraction every 2 rooms cleared!
   let refilledName = '';
   if (state.roomsCleared % 2 === 0) {
     const keys = ['tv', 'snacks', 'thermostat'];
-    // Pick the distraction with the lowest stock
     keys.sort((a, b) => state.distractions[a] - state.distractions[b]);
     const pick = keys[0];
     state.distractions[pick] = Math.min(3, state.distractions[pick] + 1);
@@ -814,9 +878,10 @@ function triggerRoomClear() {
   spawnParticles(50, 45, 22, ['🎄', '❄️', '✨', '⭐', '🎁', '🔔']);
   updateHUD();
 
+  const nextRoomLimit = getRoomConfig(state.roomNumber + 1).timeLimit;
   els.clearTitle.textContent = `${state.currentRoom.name} Decked!`;
-  els.clearSubtitle.textContent = pickRandom(ROOM_CLEAR_SUBTITLES);
-  els.clearBonus.textContent = `+${bonus} Room Bonus`;
+  els.clearSubtitle.textContent = `${pickRandom(ROOM_CLEAR_SUBTITLES)} Next room: ${nextRoomLimit}s!`;
+  els.clearBonus.textContent = `+${totalBonus} pts (+${timeBonus} speed)`;
   if (refilledName) {
     els.clearRefill.textContent = `+1 Restocked: ${refilledName}`;
     els.clearRefill.classList.remove('hidden');
@@ -834,7 +899,7 @@ function triggerRoomClear() {
   }, 1950);
 }
 
-// ==================== HUBBY DISTRACTIONS ====================
+// ==================== ADAM DISTRACTIONS ====================
 
 function useDistraction(type) {
   if (state.screen !== 'playing') return;
@@ -845,22 +910,22 @@ function useDistraction(type) {
   state.distractions[type] -= 1;
   audio.playDistraction(type);
 
-  const durations = { tv: 7.0, snacks: 6.0, thermostat: 5.5 };
+  const durations = { tv: 6.5, snacks: 5.5, thermostat: 5.0 };
   state.hubbyPhase = 'distracted';
   state.hubbyTimer = Math.max(state.hubbyTimer, durations[type]);
   state.hubbyWillFakeout = false;
   state.hubbyDoublePeekLeft = 0;
 
   if (type === 'snacks') {
-    state.turboTimer = 6.5;
+    state.turboTimer = 6.0;
     spawnFloatText(50, 52, '🥨 2x TURBO TINSEL!', 'fx-gold');
   } else if (type === 'tv') {
-    spawnFloatText(50, 52, '🏈 HUBBY DISTRACTED! +7s', 'fx-gold');
+    spawnFloatText(50, 52, '🏈 ADAM DISTRACTED! +6.5s', 'fx-gold');
   } else {
-    spawnFloatText(50, 52, '🌡️ THERMOSTAT PANIC! +5.5s', 'fx-gold');
+    spawnFloatText(50, 52, '🌡️ THERMOSTAT PANIC! +5s', 'fx-gold');
   }
 
-  showHubbySpeech(pickRandom(DISTRACTION_LINES[type]), { duration: 2200 });
+  showHubbySpeech(pickRandom(DISTRACTION_LINES[type]), { duration: 2000 });
   spawnParticles(78, 28, 10, ['💨', '✨', type === 'tv' ? '🏈' : type === 'snacks' ? '🥨' : '🌡️']);
 
   setHubbyVisuals();
@@ -876,8 +941,25 @@ function tick(now) {
   state.lastFrame = now;
 
   if (state.screen === 'playing') {
+    // 30-second max room countdown!
+    state.roomTimeLeft = Math.max(0, state.roomTimeLeft - dt);
+    const wholeSec = Math.ceil(state.roomTimeLeft);
+    if (wholeSec !== state.lastTimerSec) {
+      state.lastTimerSec = wholeSec;
+      updateRoomTimerUI();
+      if (wholeSec <= 8) {
+        audio.setMusicTense(true);
+      }
+      if (wholeSec <= 5 && wholeSec > 0) {
+        audio.playTimerTick(wholeSec <= 3);
+      }
+    }
+    if (state.roomTimeLeft <= 0) {
+      triggerTimeUp();
+    }
+
     // Turbo snacks countdown
-    if (state.turboTimer > 0) {
+    if (state.screen === 'playing' && state.turboTimer > 0) {
       state.turboTimer = Math.max(0, state.turboTimer - dt);
       if (state.turboTimer === 0) {
         setPoseUI();
@@ -886,7 +968,7 @@ function tick(now) {
     }
 
     // Active spot decorating fill
-    if (state.activeSpotId) {
+    if (state.screen === 'playing' && state.activeSpotId) {
       const spot = state.spots.find(s => s.id === state.activeSpotId);
       if (spot && !spot.done) {
         const speedMult = state.turboTimer > 0 ? 1.95 : 1.0;
@@ -910,7 +992,7 @@ function tick(now) {
       }
     }
 
-    // Update Hubby AI Director (only if still playing after potential room clear)
+    // Update Adam AI Director (only if still playing after potential room clear / time up)
     if (state.screen === 'playing') {
       updateHubbyAI(dt);
     }

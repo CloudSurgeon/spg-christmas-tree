@@ -549,8 +549,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 6px 12px 8px;
+  gap: 8px;
+  padding: 6px 10px 8px;
   background: #103826;
   border-bottom: 2px solid rgba(255, 248, 238, 0.12);
   flex-shrink: 0;
@@ -558,15 +558,17 @@ body {
 
 .progress-wrap {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
 .progress-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   color: var(--gold-light);
+  white-space: nowrap;
 }
 
 .progress-track {
@@ -583,6 +585,35 @@ body {
   background: linear-gradient(90deg, #52d17c, #f2b830);
   border-radius: 99px;
   transition: width 0.25s ease;
+}
+
+.room-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(255, 248, 238, 0.16);
+  color: #fff8ee;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.room-timer.timer-warn {
+  background: rgba(244, 140, 6, 0.32);
+  color: #ffd166;
+}
+
+.room-timer.timer-urgent {
+  background: #e63946;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(230, 57, 70, 0.7);
+  animation: radarPulse 0.36s ease-in-out infinite;
 }
 
 .hubby-radar {

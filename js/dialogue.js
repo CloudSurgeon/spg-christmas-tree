@@ -89,8 +89,15 @@ export const SPG_CASUAL_LINES = [
   '“Just admiring the walls!”',
 ];
 
+export const ADAM_TIMES_UP = [
+  '“TIME’S UP!! WHY IS THIS ROOM HALF-COVERED IN TINSEL?!”',
+  '“TOO SLOW, SPG! I WALKED RIGHT IN ON THE CHRISTMAS TREE!!”',
+  '“OUT OF TIME! DROP THE GARLAND AND STEP AWAY!!”',
+  '“BUSTED!! YOU DIDN’T FINISH BEFORE I GOT IN HERE!”',
+];
+
 export const ROOM_CLEAR_SUBTITLES = [
-  'Hubby suspects absolutely nothing...',
+  'Adam suspects absolutely nothing...',
   'Stealth level: North Pole Ninja!',
   'Pine-scented perfection achieved!',
   'Onward to the next unsuspecting room!',

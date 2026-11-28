@@ -87,7 +87,7 @@ export function renderHubbyRig() {
       <div class="hubby-gaze-cone" aria-hidden="true"></div>
 
       <div class="hubby-head-wrap">
-        <img src="assets/hubby-head.png" alt="Hubby" class="hubby-head-img" draggable="false" />
+        <img src="assets/hubby-head.png" alt="Adam" class="hubby-head-img" draggable="false" />
         <!-- Expressive comic suspicious eyebrows overlay when peeking/busted -->
         <svg class="hubby-eyebrows" viewBox="0 0 80 26" aria-hidden="true">
           <path d="M8 10 L33 17" stroke="#241914" stroke-width="5.5" stroke-linecap="round"/>
