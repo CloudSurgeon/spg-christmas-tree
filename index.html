@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14452F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SPG's Secret Christmas — Stealth Holiday Decorating Game</title>
+  <meta name="description" content="Help Sweetypie Gorgeous secretly decorate as many rooms for Christmas as possible before Hubby catches her!" />
+
+  <!-- Open Graph / Social Share -->
+  <meta property="og:title" content="SPG's Secret Christmas 🎄" />
+  <meta property="og:description" content="Can Sweetypie Gorgeous Christmas-ify the whole house without Hubby catching her? Play on mobile!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://cloudsurgeon.github.io/spg-christmas-tree/assets/og-preview.png" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Cozy desktop snowy framing backdrop -->
+  <div class="snow-backdrop" aria-hidden="true"></div>
+
+  <main id="app-shell" class="app-shell">
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="title-screen" class="screen screen-active" aria-label="Title Screen">
+      <div class="title-garland" aria-hidden="true">
+        <span class="bulb b-red"></span>
+        <span class="bulb b-gold"></span>
+        <span class="bulb b-green"></span>
+        <span class="bulb b-red"></span>
+        <span class="bulb b-gold"></span>
+        <span class="bulb b-green"></span>
+        <span class="bulb b-red"></span>
+        <span class="bulb b-gold"></span>
+      </div>
+
+      <div class="title-content">
+        <div class="title-crest">
+          <span class="crest-eyebrow">Operation: Stealth Tinsel</span>
+          <h1 class="game-title">SPG’s Secret<br/>Christmas</h1>
+          <p class="game-subtitle">Decorate every room before Hubby catches you!</p>
+        </div>
+
+        <div class="title-hero-stage" aria-hidden="true">
+          <div class="hero-card hero-spg">
+            <div class="hero-bobble spg-bobble">
+              <img src="assets/spg-head.png" alt="Sweetypie Gorgeous" class="hero-head" draggable="false" />
+            </div>
+            <div class="hero-tag tag-spg">SPG</div>
+            <div class="hero-speech speech-left">“Just one more tree...”</div>
+          </div>
+
+          <div class="hero-vs">🎄</div>
+
+          <div class="hero-card hero-hubby">
+            <div class="hero-bobble hubby-bobble">
+              <img src="assets/hubby-head.png" alt="Hubby" class="hero-head" draggable="false" />
+            </div>
+            <div class="hero-tag tag-hubby">Hubby</div>
+            <div class="hero-speech speech-right">“Did I hear jingle bells?!”</div>
+          </div>
+        </div>
+
+        <div class="how-to-strip">
+          <div class="how-step">
+            <span class="how-icon">👇</span>
+            <span><strong>Hold</strong> glowing spots to decorate</span>
+          </div>
+          <div class="how-step">
+            <span class="how-icon">😇</span>
+            <span><strong>Lift finger</strong> to Act Casual when Hubby peeks</span>
+          </div>
+          <div class="how-step">
+            <span class="how-icon">🏈</span>
+            <span>Use <strong>Distractions</strong> when things get close!</span>
+          </div>
+        </div>
+
+        <div id="title-best-bar" class="title-best-bar hidden">
+          <span>🏆 Personal Best: <strong id="best-rooms-val">0</strong> Rooms</span>
+          <span class="best-dot">•</span>
+          <span><strong id="best-score-val">0</strong> pts</span>
+        </div>
+
+        <button id="btn-play" class="btn-primary btn-play" type="button">
+          <span class="btn-play-label">Start Sneaking!</span>
+          <span class="btn-play-icon">🎄</span>
+        </button>
+
+        <div class="title-footer-controls">
+          <button id="btn-title-sound" class="btn-ghost-pill" type="button" aria-label="Toggle sound">
+            <span class="sound-icon">🔊</span> Sound On
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="game-screen" class="screen" aria-label="Game Stage">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <div class="room-badge">
+            <span class="room-num" id="hud-room-num">Room 1</span>
+            <span class="room-name" id="hud-room-name">Living Room</span>
+          </div>
+          <div class="score-line">
+            <span id="hud-score">0</span> pts
+            <span id="hud-combo" class="combo-chip hidden">x2</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="strikes-box" id="hud-strikes" aria-label="Suspicion Strikes">
+            <span class="strike-pip" data-idx="0" title="Suspicion">🔔</span>
+            <span class="strike-pip" data-idx="1" title="Suspicion">🔔</span>
+            <span class="strike-pip" data-idx="2" title="Suspicion">🔔</span>
+          </div>
+          <button id="btn-game-sound" class="btn-icon" type="button" aria-label="Toggle audio">🔊</button>
+        </div>
+      </header>
+
+      <!-- Room Progress + Hubby Radar Bar -->
+      <div class="status-ribbon">
+        <div class="progress-wrap">
+          <span class="progress-label" id="hud-spots-left">0 / 4 Decorated</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="hud-room-progress"></div>
+          </div>
+        </div>
+
+        <div id="hubby-radar" class="hubby-radar radar-safe" role="status" aria-live="polite">
+          <span class="radar-dot"></span>
+          <span id="radar-text">Coast Clear</span>
+        </div>
+      </div>
+
+      <!-- Main Illustrated Room Stage -->
+      <div id="room-stage" class="room-stage">
+        <!-- SVG Room Background Layer -->
+        <div id="room-bg-layer" class="stage-layer room-bg-layer"></div>
+
+        <!-- Completed Christmas Decorations Layer -->
+        <div id="decor-layer" class="stage-layer decor-layer"></div>
+
+        <!-- Hubby Hallway Doorway Layer -->
+        <div id="doorway-layer" class="doorway-layer">
+          <div id="hallway-warning-glow" class="hallway-warning-glow"></div>
+          <div id="hallway-footsteps" class="hallway-footsteps" aria-hidden="true">
+            <span class="footstep f1">👣</span>
+            <span class="footstep f2">👣</span>
+          </div>
+          <div id="hubby-actor" class="hubby-actor hubby-hidden"></div>
+        </div>
+        <div id="hubby-speech" class="speech-bubble hubby-speech hidden"></div>
+
+        <!-- Interactive Decoration Spots Layer -->
+        <div id="spots-layer" class="stage-layer spots-layer"></div>
+
+        <!-- Sweetypie Gorgeous Character Layer -->
+        <div id="spg-actor" class="spg-actor spg-casual"></div>
+        <div id="spg-speech" class="speech-bubble spg-speech hidden"></div>
+
+        <!-- Particle & Floating Text FX Layer -->
+        <div id="fx-layer" class="stage-layer fx-layer" aria-hidden="true"></div>
+
+        <!-- Dramatic Screen Flash / Vignette -->
+        <div id="danger-vignette" class="danger-vignette" aria-hidden="true"></div>
+        <div id="bust-flash" class="bust-flash" aria-hidden="true"></div>
+
+        <!-- First-room subtle finger hint -->
+        <div id="tutorial-hint" class="tutorial-hint hidden">
+          👇 Press &amp; hold any glowing spot — lift finger when Hubby comes!
+        </div>
+
+        <!-- Room Clear Celebration Overlay -->
+        <div id="room-clear-banner" class="room-clear-banner hidden">
+          <div class="clear-card">
+            <div class="clear-stars">✨🎄✨</div>
+            <h2 id="clear-title">Room Decked!</h2>
+            <p id="clear-subtitle">Hubby suspects nothing...</p>
+            <div class="clear-bonus" id="clear-bonus">+250 Room Bonus</div>
+            <div class="clear-refill hidden" id="clear-refill">+1 Distraction Restocked!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Thumb-Friendly Distractions & Pose Bar -->
+      <footer class="controls-dock">
+        <div class="pose-indicator" id="pose-indicator">
+          <span class="pose-emoji" id="pose-emoji">😇</span>
+          <span class="pose-text" id="pose-text">Acting Casual</span>
+        </div>
+
+        <div class="distraction-tray" aria-label="Hubby Distractions">
+          <button id="dist-tv" class="btn-distract" data-type="tv" type="button">
+            <span class="dist-emoji">🏈</span>
+            <span class="dist-label">Game On!</span>
+            <span class="dist-count" id="count-tv">1</span>
+          </button>
+
+          <button id="dist-snacks" class="btn-distract" data-type="snacks" type="button">
+            <span class="dist-emoji">🥨</span>
+            <span class="dist-label">Snacks 2x</span>
+            <span class="dist-count" id="count-snacks">1</span>
+          </button>
+
+          <button id="dist-thermo" class="btn-distract" data-type="thermostat" type="button">
+            <span class="dist-emoji">🌡️</span>
+            <span class="dist-label">Thermostat!</span>
+            <span class="dist-count" id="count-thermo">1</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== GAME OVER / SHAREABLE CARD SCREEN ==================== -->
+    <section id="gameover-screen" class="screen" aria-label="Game Over Screen">
+      <div class="gameover-scroll">
+        <div class="busted-header">
+          <span class="busted-stamp">🚨 BUSTED! 🚨</span>
+          <h2 id="go-headline">Hubby Caught You!</h2>
+          <p id="go-hubby-quote" class="go-quote">“IS THAT A 7-FOOT TREE IN THE BATHROOM?!”</p>
+        </div>
+
+        <!-- Live Rendered Shareable Score Card Canvas -->
+        <div class="scorecard-frame">
+          <canvas id="scorecard-canvas" width="720" height="860" aria-label="Shareable Score Card"></canvas>
+        </div>
+
+        <div class="go-actions">
+          <button id="btn-share" class="btn-primary btn-share" type="button">
+            <span>📤 Share Score</span>
+          </button>
+          <button id="btn-download-card" class="btn-secondary" type="button">
+            <span>🖼️ Save Card</span>
+          </button>
+        </div>
+
+        <button id="btn-play-again" class="btn-play-again" type="button">
+          🎄 Sneak Again!
+        </button>
+
+        <button id="btn-back-title" class="btn-text-link" type="button">
+          Back to Title
+        </button>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </main>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
